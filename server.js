@@ -15,20 +15,19 @@ app.get("/", (_req, res) => {
 
 app.get("/api{/:date}", (req, res) => {
   const { date } = req.params;
+  const UNIX_TIMESTAMP_PATTERN = /^-?\d+$/;
 
+  // Parse the date string value to a Date object.
   let parsedDate;
   if (!date) {
-    // Handles empty date.
     parsedDate = new Date();
-  } else if (/^-?\d+$/.test(date)) {
-    // Handles UNIX timestamp (negative or positive).
+  } else if (UNIX_TIMESTAMP_PATTERN.test(date)) {
     parsedDate = new Date(Number(date));
   } else {
-    // Handles any other value.
     parsedDate = new Date(date);
   }
 
-  // Respond with error if no UNIX timestamp can be inferred from
+  // Respond with error if a UNIX timestamp cannot be inferred from
   // the parsed date value.
   if (isNaN(parsedDate.getTime())) {
     return res.json({ error: "Invalid Date" });
